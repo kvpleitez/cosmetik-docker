@@ -1,0 +1,27 @@
+# Variables de entorno y credenciales
+.env
+.env.*
+!.env.example
+
+# Dependencias
+**/node_modules/
+**/vendor/
+
+# Next.js
+**/.next/
+**/out/
+
+# Laravel
+backend/storage/logs/*
+backend/storage/framework/cache/*
+backend/storage/framework/sessions/*
+backend/storage/framework/views/*
+backend/bootstrap/cache/*.php
+
+# Archivos temporales
+*.log
+.DS_Store
+Thumbs.db
+
+# Git
+**/.git/
