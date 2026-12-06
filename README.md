@@ -143,6 +143,26 @@ docker compose ps
 - Copia de `vendor/` desde la etapa de construcción.
 - Ejecución de Laravel con permisos adecuados para almacenamiento y caché.
 
+#### Extensiones PHP
+
+El contenedor instala explícitamente las extensiones necesarias para la aplicación:
+
+- `pdo_mysql`: conexión con MySQL.
+- `mbstring`: manejo de cadenas multibyte.
+- `xml`: procesamiento de documentos XML.
+- `fileinfo`: identificación de tipos de archivo.
+
+Otras extensiones requeridas por Laravel, como `openssl`, `tokenizer`, `ctype` y `json`, están disponibles en la imagen oficial de PHP utilizada.
+
+Se puede verificar la disponibilidad de los módulos con:
+
+```bash
+docker compose exec backend php -m
+```
+
+La instalación explícita evita compilar nuevamente extensiones que ya están disponibles en la imagen base.
+
+
 ### Nginx
 - Servidor web independiente.
 - Configuración como proxy hacia PHP-FPM.
