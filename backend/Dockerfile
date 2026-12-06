@@ -1,7 +1,7 @@
 # ==========================================
 # ETAPA 1: BUILD
 # ==========================================
-FROM php:8.2-fpm-alpine AS builder
+FROM php:8.4-fpm-alpine AS builder
 
 WORKDIR /var/www/html
 
@@ -9,7 +9,7 @@ RUN apk add --no-cache \
     libxml2-dev \
     oniguruma-dev
 
-RUN docker-php-ext-install -j$(nproc) \
+RUN docker-php-ext-install -j"$(nproc)" \
     pdo_mysql \
     mbstring \
     xml \
@@ -17,7 +17,6 @@ RUN docker-php-ext-install -j$(nproc) \
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
-# Aprovechar la caché de Docker
 COPY composer.json composer.lock ./
 
 RUN composer install \
@@ -39,30 +38,32 @@ RUN composer dump-autoload \
 # ==========================================
 # ETAPA 2: PRODUCCIÓN
 # ==========================================
-FROM php:8.2-fpm-alpine AS production
+FROM php:8.4-fpm-alpine AS production
 
 WORKDIR /var/www/html
 
-RUN apk add --no-cache \
+RUN apk add --no-cache --virtual .build-deps \
+    $PHPIZE_DEPS \
+    libxml2-dev \
+    oniguruma-dev \
+    && apk add --no-cache \
     libxml2 \
-    oniguruma
-
-RUN docker-php-ext-install -j$(nproc) \
+    oniguruma \
+    && docker-php-ext-install -j"$(nproc)" \
     pdo_mysql \
     mbstring \
     xml \
-    fileinfo
+    fileinfo \
+    && apk del .build-deps
 
-# Copiar únicamente las dependencias generadas
 COPY --from=builder /var/www/html/vendor ./vendor
 
-# Copiar código fuente
 COPY . .
 
-# Generar manifiestos de paquetes Laravel
-RUN php artisan package:discover --ansi
+# Limpiar manifiestos antiguos de Laravel
+RUN rm -f bootstrap/cache/*.php \
+    && php artisan package:discover --ansi
 
-# Configurar permisos
 RUN chown -R www-data:www-data \
     storage \
     bootstrap/cache
